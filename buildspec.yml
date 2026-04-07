@@ -3,14 +3,18 @@ version: 0.2
 phases:
   install:
     commands:
-      - echo Installing dependencies
+      - echo "Starting build..."
 
   build:
     commands:
-      - echo Deploying to EC2
+      - echo "Deploying to EC2..."
+
       - mkdir -p ~/.ssh
       - echo "$EC2_KEY" > ~/.ssh/id_rsa
       - chmod 400 ~/.ssh/id_rsa
+
       - ssh -o StrictHostKeyChecking=no ec2-user@$EC2_HOST "sudo rm -rf /usr/share/nginx/html/index.html"
+
       - scp -o StrictHostKeyChecking=no index.html ec2-user@$EC2_HOST:/home/ec2-user/
+
       - ssh ec2-user@$EC2_HOST "sudo mv /home/ec2-user/index.html /usr/share/nginx/html/index.html && sudo systemctl restart nginx"
