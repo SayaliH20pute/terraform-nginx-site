@@ -1,20 +1,18 @@
 version: 0.2
 
 phases:
-  install:
-    commands:
-      - echo "Starting build..."
-
   build:
     commands:
-      - echo "Deploying to EC2..."
+      - echo "Setting up SSH..."
 
       - mkdir -p ~/.ssh
       - echo "$EC2_KEY" > ~/.ssh/id_rsa
       - chmod 400 ~/.ssh/id_rsa
 
-      - ssh -o StrictHostKeyChecking=no ec2-user@$EC2_HOST "sudo rm -rf /usr/share/nginx/html/index.html"
+      - echo "Connecting to EC2..."
 
-      - scp -o StrictHostKeyChecking=no index.html ec2-user@$EC2_HOST:/home/ec2-user/
+      - ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ec2-user@$EC2_HOST "sudo rm -rf /usr/share/nginx/html/index.html"
 
-      - ssh ec2-user@$EC2_HOST "sudo mv /home/ec2-user/index.html /usr/share/nginx/html/index.html && sudo systemctl restart nginx"
+      - scp -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no index.html ec2-user@$EC2_HOST:/home/ec2-user/
+
+      - ssh -i ~/.ssh/id_rsa ec2-user@$EC2_HOST "sudo mv /home/ec2-user/index.html /usr/share/nginx/html/index.html && sudo systemctl restart nginx"
